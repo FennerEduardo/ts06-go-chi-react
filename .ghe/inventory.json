@@ -1,6 +1,6 @@
 {
   "version": "2",
-  "cliVersion": "3.3.0",
+  "cliVersion": "3.5.0",
   "features": {
     "features/go_chi_saga.feature": {
       "checksum": "cce68ef84237f44654a3b4a602eb3b62bf83fe8ab0a47fd57ba4a51904ada150",
@@ -10,7 +10,7 @@
         "openapi.json": "52aa4c0a66d70a06a36ce3b6b018cb4101b339a3b0e7d5b625319729ecb545c9",
         "contracts/go-chi-saga/asyncapi.json": "42be6e80036d6d240464f9944ad531176e532396684c75c0c5e4be642af207cb",
         "asyncapi.json": "5319c819d1bc3eebcf45194670fb3cff8cea7c53ff602dc0fb8941ff18041a41",
-        "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go": "60cd94a14daa7945d091f7c3a9ebdbf8ad3b4f846fcb47e3d2cf98423c89453c",
+        "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go": "bbbf46fefecc2e9f041ce08e4326b7ad5dbd70eeea406dc7b5d0b2f3a1d1f98e",
         "internal/contracts/ports.go": "e392a3271e6e1e142ce4d6f847b78618e41a29dd1a956f583de1c42a923a5a9a"
       }
     }
@@ -115,39 +115,53 @@
       "generatedAt": "2026-10-25T05:55:46.708Z"
     },
     {
+      "filePath": "frontend/src/api/auth.ts",
+      "type": "test",
+      "checksum": "a4e7c3ed3379c028c1e83060f5f2ac72105a8ef10f632436928f5d7ce64e2151",
+      "feature": "features/go_chi_saga.feature",
+      "generatedAt": "2026-11-26T12:42:27.785Z"
+    },
+    {
       "filePath": "frontend/src/api/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi-client.test.ts",
       "type": "test",
-      "checksum": "03ba04ff0a1e9b62b6a97faf829bfa79c33094778570b6bc593958d8588d31b4",
+      "checksum": "dfc49b060f0503b2b36fc5f4d26f8bd16ee7fd964592c1742208468d9edab1e9",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-26T12:42:27.785Z"
     },
     {
       "filePath": "frontend/src/api/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi-client.ts",
       "type": "test",
-      "checksum": "859d74f52bbcdd53f374675d773e4b2923953bd4fbd867697042fabd8b33148e",
+      "checksum": "11d4b006627c308fdf3950c72b0cadebe4486ac944111622ccecb57a89711921",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-26T12:42:27.785Z"
     },
     {
       "filePath": "frontend/src/components/OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiPanel.test.tsx",
       "type": "test",
-      "checksum": "cae2433d135582c6b7ca00556709cd47a9cdb7ed7acf3343514619bd47243804",
+      "checksum": "e234593622b7b435082756361b82abf2bebc4cbde1ccee0de76dc48932bcb338",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-26T12:42:27.785Z"
     },
     {
       "filePath": "frontend/src/components/OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiPanel.tsx",
       "type": "test",
-      "checksum": "7a22890a418838200f15b71f0b6f260d4f329b9408bf3bef54134ec47a6f68ff",
+      "checksum": "90e4bf1d60bcf0f9ae9af80fa28b280fac95fde0ae665ccfd85958c37e7282fa",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-26T12:42:27.785Z"
+    },
+    {
+      "filePath": "frontend/src/components/SignInPanel.tsx",
+      "type": "test",
+      "checksum": "e3821de12f4c41ff12d828a155f8ba829b93838147abeaa0e49fbd152878e80b",
+      "feature": "features/go_chi_saga.feature",
+      "generatedAt": "2026-11-26T12:42:27.785Z"
     },
     {
       "filePath": "frontend/src/main.tsx",
       "type": "test",
-      "checksum": "18ec5f62d43e4f5530ac5bd53375d44a113639f055e4ff610b22dc4cd9d93bb2",
+      "checksum": "4b8a67c3161020abf094590050e4cbe9638b2b0710677744a8765a8c67e32270",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-26T12:42:27.785Z"
     },
     {
       "filePath": "frontend/src/setupTests.ts",
@@ -159,16 +173,16 @@
     {
       "filePath": "frontend/src/store/orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiSlice.test.ts",
       "type": "test",
-      "checksum": "2c6176fae7cb9f0ff0d5ee6e7a4862d05372a57f2620ca5c78685657e5f45323",
+      "checksum": "bd748d727a6c5d4b0ab61a5a075001454b25a84c94c374da8127eef8f2557f25",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-26T12:42:27.785Z"
     },
     {
       "filePath": "frontend/src/store/orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiSlice.ts",
       "type": "test",
-      "checksum": "ae73bf7f5a23af5b8de40b7cdbf85d75b7784d94af55cca95bb6a05625fb956f",
+      "checksum": "0af49d3e7f7d49049aae9dcb2166d39fb7f1c46eb721f98534f5b1454f80ee4f",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-26T12:42:27.785Z"
     },
     {
       "filePath": "frontend/src/store/store.ts",
@@ -208,9 +222,9 @@
     {
       "filePath": "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go",
       "type": "contract",
-      "checksum": "60cd94a14daa7945d091f7c3a9ebdbf8ad3b4f846fcb47e3d2cf98423c89453c",
+      "checksum": "bbbf46fefecc2e9f041ce08e4326b7ad5dbd70eeea406dc7b5d0b2f3a1d1f98e",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-11-03T13:48:40.275Z"
+      "generatedAt": "2026-11-26T12:42:27.785Z"
     },
     {
       "filePath": "internal/contracts/ports.go",
@@ -320,9 +334,9 @@
     {
       "filePath": "internal/runtime/schema.go",
       "type": "test",
-      "checksum": "2b42cb7322fbe7ed0331f79e65f2c5941fd70a1b51cf45872ef6027864aa7713",
+      "checksum": "5ba19c5f8ca4b14b5b462201f95befdad214450acb803d12da39514186395737",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-26T12:42:27.785Z"
     },
     {
       "filePath": "internal/runtime/telemetry.go",

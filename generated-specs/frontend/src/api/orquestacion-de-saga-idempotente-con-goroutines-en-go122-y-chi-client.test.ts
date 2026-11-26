@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, COMMANDS, createOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiClient, newTraceparent } from './orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi-client';
+import { ApiError, COMMANDS, COMMAND_FIELDS, FIELDS, createOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiClient, newTraceparent } from './orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi-client';
 
 function fakeFetch(status: number, body: unknown) {
   return vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
@@ -53,5 +53,26 @@ describe('OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi API client', () 
   it('raises ApiError with the server detail on failure', async () => {
     const client = createOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiClient({ fetch: fakeFetch(422, { detail: 'Command id is required' }) });
     await expect(client.execute('agg-1', 'process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi')).rejects.toEqual(new ApiError(422, 'Command id is required'));
+  });
+
+  it('lists with filters and paging, and gets one by id', async () => {
+    const fetch = fakeFetch(200, { items: [{ id: 'agg-1', state: 'PENDING', version: 1 }], page: 2, size: 5, total: 6 });
+    const client = createOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiClient({ baseUrl: 'https://api.test', token: 'jwt-1', fetch });
+
+    const page = await client.list({ owner_id: '7' }, 2, 5);
+
+    expect(page.total).toBe(6);
+    const [url, init] = fetch.mock.calls[0];
+    expect(String(url)).toBe('https://api.test/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi?owner_id=7&page=2&size=5');
+    expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer jwt-1');
+
+    const one = fakeFetch(200, { id: 'agg-1', state: 'PENDING', version: 1 });
+    expect(await createOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiClient({ fetch: one }).get('agg-1')).toMatchObject({ id: 'agg-1' });
+    expect(String(one.mock.calls[0][0])).toBe('/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/agg-1');
+  });
+
+  it('describes the fields of each command', () => {
+    for (const command of COMMANDS) expect(Array.isArray(COMMAND_FIELDS[command])).toBe(true);
+    expect(Array.isArray(FIELDS)).toBe(true);
   });
 });
