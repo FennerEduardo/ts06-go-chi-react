@@ -1,16 +1,16 @@
 {
   "version": "2",
-  "cliVersion": "3.5.0",
+  "cliVersion": "3.6.0",
   "features": {
     "features/go_chi_saga.feature": {
       "checksum": "cce68ef84237f44654a3b4a602eb3b62bf83fe8ab0a47fd57ba4a51904ada150",
       "contracts": {
         "contracts/go-chi-saga/ADR-OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi.md": "4ef3ac3d79e77a7f02c6e892a6a26746917a67ca6463720cfbf0a8b606abfaef",
-        "contracts/go-chi-saga/openapi.json": "555e33c212fc0540d701e5306e3ab58a9e5279035c5815debee7165adf566d1f",
-        "openapi.json": "52aa4c0a66d70a06a36ce3b6b018cb4101b339a3b0e7d5b625319729ecb545c9",
+        "contracts/go-chi-saga/openapi.json": "c896769897e1a31a2f01b4dc1b47120706ca6a320ad3b325309cd4097bee1b40",
+        "openapi.json": "df7327cc9b98f477bbf4b3dc88ca66c353b9d488637bb789f7abb2649f7a6ef3",
         "contracts/go-chi-saga/asyncapi.json": "42be6e80036d6d240464f9944ad531176e532396684c75c0c5e4be642af207cb",
         "asyncapi.json": "5319c819d1bc3eebcf45194670fb3cff8cea7c53ff602dc0fb8941ff18041a41",
-        "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go": "bbbf46fefecc2e9f041ce08e4326b7ad5dbd70eeea406dc7b5d0b2f3a1d1f98e",
+        "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go": "7db362aa9d73323dcdc043b622900c88fe10fb9689b92d658b6f7d5e504c25d9",
         "internal/contracts/ports.go": "e392a3271e6e1e142ce4d6f847b78618e41a29dd1a956f583de1c42a923a5a9a"
       }
     }
@@ -26,9 +26,9 @@
     {
       "filePath": ".env.example",
       "type": "config",
-      "checksum": "28232f2a28f62669d0d1c9619212c754bda7961398d344a24fe2227c5df85362",
+      "checksum": "d1604f4b0377b945a45a8d0d94e1382a23eff8cc73c06ebe65682f22ba6e2291",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-11-03T13:48:40.275Z"
+      "generatedAt": "2026-11-28T09:47:19.312Z"
     },
     {
       "filePath": "ADR-001-architecture-decisions.md",
@@ -68,9 +68,9 @@
     {
       "filePath": "contracts/go-chi-saga/openapi.json",
       "type": "openapi",
-      "checksum": "555e33c212fc0540d701e5306e3ab58a9e5279035c5815debee7165adf566d1f",
+      "checksum": "c896769897e1a31a2f01b4dc1b47120706ca6a320ad3b325309cd4097bee1b40",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-28T09:47:19.312Z"
     },
     {
       "filePath": "docker-compose.yml",
@@ -222,9 +222,9 @@
     {
       "filePath": "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go",
       "type": "contract",
-      "checksum": "bbbf46fefecc2e9f041ce08e4326b7ad5dbd70eeea406dc7b5d0b2f3a1d1f98e",
+      "checksum": "7db362aa9d73323dcdc043b622900c88fe10fb9689b92d658b6f7d5e504c25d9",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-11-26T12:42:27.785Z"
+      "generatedAt": "2026-11-28T09:47:19.312Z"
     },
     {
       "filePath": "internal/contracts/ports.go",
@@ -334,9 +334,9 @@
     {
       "filePath": "internal/runtime/schema.go",
       "type": "test",
-      "checksum": "5ba19c5f8ca4b14b5b462201f95befdad214450acb803d12da39514186395737",
+      "checksum": "2f2ca20ffce6e263a0dfbe7f5ef9fd9d2c6ab925fa48ad0fcc5b5b7d59ac4f5c",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-11-26T12:42:27.785Z"
+      "generatedAt": "2026-11-28T09:47:19.312Z"
     },
     {
       "filePath": "internal/runtime/telemetry.go",
@@ -348,9 +348,9 @@
     {
       "filePath": "openapi.json",
       "type": "openapi",
-      "checksum": "52aa4c0a66d70a06a36ce3b6b018cb4101b339a3b0e7d5b625319729ecb545c9",
+      "checksum": "df7327cc9b98f477bbf4b3dc88ca66c353b9d488637bb789f7abb2649f7a6ef3",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-11-28T09:47:19.312Z"
     },
     {
       "filePath": "prompts/backend-agent.md",
