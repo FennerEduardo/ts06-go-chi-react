@@ -3,7 +3,7 @@ version: '3.8'
 services:
   # Host Environment SDK Isolation Sandbox
   app:
-    image: golang:1.26
+    image: golang:1.27
     container_name: transactional-system-go-chi-app
     volumes:
       - .:/app
@@ -19,7 +19,7 @@ services:
 
   # Database Service (postgresql)
   postgresql:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     container_name: transactional-system-go-chi-db
     restart: always
     environment:

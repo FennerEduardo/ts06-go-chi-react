@@ -9,8 +9,8 @@ Project requiring structured implementation matching Gherkin specification.
 ## Decisions
 - **Architecture Style**: Monolith Architecture (MVC / Monolithic) (monolith)
 - **Primary Backend Language**: go
-- **Backend Framework**: chi (Go 1.26+)
-- **ORM / Persistence**: go-orm (gorm.io/gorm v1.25.7)
+- **Backend Framework**: chi (Go 1.27.0+)
+- **ORM / Persistence**: go-orm (github.com/jackc/pgx/v5)
 - **Validation**: go-validator (github.com/go-playground/validator/v10)
 - **Authentication**: jwt-bcrypt (bcrypt cost factor 12, JWT TTL 3600s)
 - **Backend Testing Framework**: testing (testing (standard library))
