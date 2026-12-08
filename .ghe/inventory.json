@@ -6,8 +6,8 @@
       "checksum": "cce68ef84237f44654a3b4a602eb3b62bf83fe8ab0a47fd57ba4a51904ada150",
       "contracts": {
         "contracts/go-chi-saga/ADR-OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi.md": "c938b45af4ef8363bbf0853adfeaf88774e4ef02dbae6f83e573daca07e7309e",
-        "contracts/go-chi-saga/openapi.json": "c896769897e1a31a2f01b4dc1b47120706ca6a320ad3b325309cd4097bee1b40",
-        "openapi.json": "df7327cc9b98f477bbf4b3dc88ca66c353b9d488637bb789f7abb2649f7a6ef3",
+        "contracts/go-chi-saga/openapi.json": "aef587fe98c71f148a0a529445496ced73805d00a467b5bde45ff957f613750a",
+        "openapi.json": "e47ad41733eecfb259c9bad42c0f257c6d24b8aeff97b89373a76992b455e53c",
         "contracts/go-chi-saga/asyncapi.json": "42be6e80036d6d240464f9944ad531176e532396684c75c0c5e4be642af207cb",
         "asyncapi.json": "5319c819d1bc3eebcf45194670fb3cff8cea7c53ff602dc0fb8941ff18041a41",
         "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go": "16484c81adb8c529491a63430bad4ce06e2e8b3a868d77fad9df25b3490ecfc6",
@@ -68,9 +68,9 @@
     {
       "filePath": "contracts/go-chi-saga/openapi.json",
       "type": "openapi",
-      "checksum": "c896769897e1a31a2f01b4dc1b47120706ca6a320ad3b325309cd4097bee1b40",
+      "checksum": "aef587fe98c71f148a0a529445496ced73805d00a467b5bde45ff957f613750a",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-11-28T09:47:19.312Z"
+      "generatedAt": "2026-12-08T06:47:14.691Z"
     },
     {
       "filePath": "docker-compose.yml",
@@ -117,9 +117,9 @@
     {
       "filePath": "frontend/src/api/auth.ts",
       "type": "test",
-      "checksum": "a4e7c3ed3379c028c1e83060f5f2ac72105a8ef10f632436928f5d7ce64e2151",
+      "checksum": "25b39a3ccd7ea110767045e3df94201b114a8b82bc69231f111954b366924bab",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-11-26T12:42:27.785Z"
+      "generatedAt": "2026-12-08T06:47:14.691Z"
     },
     {
       "filePath": "frontend/src/api/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi-client.test.ts",
@@ -152,16 +152,16 @@
     {
       "filePath": "frontend/src/components/SignInPanel.tsx",
       "type": "test",
-      "checksum": "e3821de12f4c41ff12d828a155f8ba829b93838147abeaa0e49fbd152878e80b",
+      "checksum": "ec7247e90207968db18de00f9aab1241919a89f4175ae542da6346cb4ae2a60d",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-11-26T12:42:27.785Z"
+      "generatedAt": "2026-12-08T06:47:14.691Z"
     },
     {
       "filePath": "frontend/src/main.tsx",
       "type": "test",
-      "checksum": "4b8a67c3161020abf094590050e4cbe9638b2b0710677744a8765a8c67e32270",
+      "checksum": "2e7175de324b22b969a15b45043e515a9cff82ff949122e75cf54f72195c7d1a",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-11-26T12:42:27.785Z"
+      "generatedAt": "2026-12-08T06:47:14.691Z"
     },
     {
       "filePath": "frontend/src/setupTests.ts",
@@ -208,9 +208,9 @@
     {
       "filePath": "frontend/vite.config.ts",
       "type": "test",
-      "checksum": "fcd047ac9f225a8a55fb19f2f29f5c91dad0560ecfdb714be494914244bec20f",
+      "checksum": "d2932cb5fb6591be7fa19eda10d879553e0f1eddb4e7da91e1bff5284209c88f",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-10-25T05:55:46.708Z"
+      "generatedAt": "2026-12-08T06:47:14.691Z"
     },
     {
       "filePath": "go.mod",
@@ -369,9 +369,9 @@
     {
       "filePath": "openapi.json",
       "type": "openapi",
-      "checksum": "df7327cc9b98f477bbf4b3dc88ca66c353b9d488637bb789f7abb2649f7a6ef3",
+      "checksum": "e47ad41733eecfb259c9bad42c0f257c6d24b8aeff97b89373a76992b455e53c",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-11-28T09:47:19.312Z"
+      "generatedAt": "2026-12-08T06:47:14.691Z"
     },
     {
       "filePath": "prompts/backend-agent.md",

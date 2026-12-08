@@ -8,13 +8,26 @@ export interface Session {
 }
 
 const storage = (): Storage | undefined => (typeof localStorage === 'undefined' ? undefined : localStorage);
+let memorySession: Session | undefined;
+type SessionListener = (session: Session | undefined) => void;
+const listeners = new Set<SessionListener>();
+
+/** Subscribe to sign-in / sign-out transitions so the UI updates immediately without a page reload. */
+export function onSessionChange(listener: SessionListener): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+function notifySession(session: Session | undefined): void {
+  for (const fn of listeners) fn(session);
+}
 
 export function currentSession(): Session | undefined {
   try {
     const raw = storage()?.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Session) : undefined;
+    return raw ? (JSON.parse(raw) as Session) : memorySession;
   } catch {
-    return undefined;
+    return memorySession;
   }
 }
 
@@ -22,7 +35,9 @@ export function currentSession(): Session | undefined {
 export const currentToken = (): string | undefined => currentSession()?.token;
 
 export function signOut(): void {
+  memorySession = undefined;
   storage()?.removeItem(KEY);
+  notifySession(undefined);
 }
 
 async function post(path: string, body: unknown, doFetch: (input: string, init?: RequestInit) => Promise<Response>): Promise<Record<string, unknown>> {
@@ -36,7 +51,9 @@ export async function signIn(email: string, password: string, options: { tenant?
   const doFetch = options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
   const body = await post(`${options.baseUrl ?? ''}/api/v1/auth/login`, { email, password, ...(options.tenant ? { tenant: options.tenant } : {}) }, doFetch);
   const session = { token: String(body.token), user: body.user as Session['user'] };
+  memorySession = session;
   storage()?.setItem(KEY, JSON.stringify(session));
+  notifySession(session);
   return session;
 }
 

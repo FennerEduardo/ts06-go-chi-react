@@ -13,7 +13,6 @@ export function SignInPanel() {
     setError(null);
     try {
       setUser((await signIn(email, password, { baseUrl: import.meta.env.VITE_API_URL ?? '' })).user);
-      location.reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed');
     }
@@ -24,7 +23,7 @@ export function SignInPanel() {
       <section aria-label="Sign in">
         <p>
           {user.email} ({user.roles.join(', ')}){' '}
-          <button type="button" onClick={() => { signOut(); setUser(undefined); location.reload(); }}>Sign out</button>
+          <button type="button" onClick={() => { signOut(); setUser(undefined); }}>Sign out</button>
         </p>
       </section>
     );
