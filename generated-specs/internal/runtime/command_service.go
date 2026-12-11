@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -101,6 +102,10 @@ func (svc *CommandService) Handle(ctx context.Context, req CommandRequest) (resu
 	if !ok {
 		return result, fmt.Errorf("%w: unknown aggregate type %s", domain.ErrValidation, aggregateType)
 	}
+	// 3.8.0 S-07: an Idempotency-Key replays only the same command on the same aggregate.
+	if req.IdempotencyKey != "" {
+		req.IdempotencyKey = aggregateType + "|" + req.AggregateID + "|" + req.Command + "|" + req.IdempotencyKey
+	}
 	ctx, span := Tracer().Start(ContextFrom(ctx, req.Traceparent), aggregateType+"."+req.Command,
 		trace.WithSpanKind(trace.SpanKindInternal),
 		trace.WithAttributes(attribute.String("tenant.id", req.TenantID), attribute.String("aggregate.id", req.AggregateID)))
@@ -166,6 +171,10 @@ func (svc *CommandService) Handle(ctx context.Context, req CommandRequest) (resu
 		req.TenantID, aggregateType, req.AggregateID, done.state, done.version); err != nil {
 		return result, err
 	}
+	// The read model (3.8.0): the fields the command wrote, without secrets; a deleting command hides it from the reads.
+	if err = keepReadModel(ctx, tx, svc.s, req.TenantID, aggregateType, req.AggregateID, req.Payload, Contracts[aggregateType].Commands[req.Command].Deletes); err != nil {
+		return result, err
+	}
 	payload, err := json.Marshal(event)
 	if err != nil {
 		return result, err
@@ -207,4 +216,88 @@ func (svc *CommandService) LoadType(ctx context.Context, aggregateType, tenantID
 		return nil, nil
 	}
 	return &snap, err
+}
+
+// keepReadModel merges the fields a command wrote into the read model and marks a deleting command.
+func keepReadModel(ctx context.Context, tx pgx.Tx, s, tenant, aggregateType, id string, payload map[string]any, deletes bool) error {
+	data, err := json.Marshal(Stored(aggregateType, payload))
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, "UPDATE "+s+".ghk_aggregates SET data = (COALESCE(NULLIF(data, ''), '{}')::jsonb || $4::jsonb)::text, deleted = $5 WHERE tenant_id = $1 AND aggregate_type = $2 AND id = $3",
+		tenant, aggregateType, id, string(data), deletes)
+	return err
+}
+
+func readItem(aggregateType, id, state string, version int64, raw string) ReadItem {
+	data := map[string]any{}
+	_ = json.Unmarshal([]byte(raw), &data)
+	item := ReadItem(Masked(aggregateType, data))
+	item["id"], item["state"], item["version"] = id, state, version
+	return item
+}
+
+// List returns the tenant's aggregates of a type that no command deleted, newest first; filters keep those whose
+// field equals the value (?editorial_id=7: the ListXByEditorial reads of the features).
+func (svc *CommandService) List(ctx context.Context, tenantID, aggregateType string, filters map[string]string, page, size int, caller Caller) (ListResult, error) {
+	if err := Authorize(Contracts[aggregateType].List, caller, aggregateType+".list"); err != nil {
+		return ListResult{}, err
+	}
+	if page < 1 {
+		page = 1
+	}
+	if size < 1 || size > 200 {
+		size = 20
+	}
+	where := "tenant_id = $1 AND aggregate_type = $2 AND NOT deleted"
+	params := []any{tenantID, aggregateType}
+	keys := make([]string, 0, len(filters))
+	for k := range filters {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if !ValidFilter(k) {
+			continue
+		}
+		params = append(params, k, filters[k])
+		where += fmt.Sprintf(" AND (data::jsonb ->> $%d) = $%d", len(params)-1, len(params))
+	}
+	from := " FROM " + svc.s + ".ghk_aggregates WHERE " + where
+	result := ListResult{Items: []ReadItem{}, Page: page, Size: size}
+	if err := svc.pool.QueryRow(ctx, "SELECT count(*)"+from, params...).Scan(&result.Total); err != nil {
+		return result, err
+	}
+	rows, err := svc.pool.Query(ctx, fmt.Sprintf("SELECT id, state, version, data%s ORDER BY updated_at DESC, id LIMIT %d OFFSET %d", from, size, (page-1)*size), params...)
+	if err != nil {
+		return result, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, state, data string
+		var version int64
+		if err := rows.Scan(&id, &state, &version, &data); err != nil {
+			return result, err
+		}
+		result.Items = append(result.Items, readItem(aggregateType, id, state, version, data))
+	}
+	return result, rows.Err()
+}
+
+// Get returns one aggregate of the tenant; ErrNotFound when it does not exist, belongs to another tenant or was deleted.
+func (svc *CommandService) Get(ctx context.Context, tenantID, aggregateType, id string, caller Caller) (ReadItem, error) {
+	if err := Authorize(Contracts[aggregateType].Get, caller, aggregateType+".get"); err != nil {
+		return nil, err
+	}
+	var state, data string
+	var version int64
+	err := svc.pool.QueryRow(ctx, "SELECT state, version, data FROM "+svc.s+".ghk_aggregates WHERE tenant_id = $1 AND aggregate_type = $2 AND id = $3 AND NOT deleted",
+		tenantID, aggregateType, id).Scan(&state, &version, &data)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, fmt.Errorf("%w: %s %s", ErrNotFound, aggregateType, id)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return readItem(aggregateType, id, state, version, data), nil
 }

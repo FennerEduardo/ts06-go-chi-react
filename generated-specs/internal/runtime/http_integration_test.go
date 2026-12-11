@@ -40,7 +40,7 @@ func TestHTTPCommandReachesTheOutboxForTheTokenTenant(t *testing.T) {
 	id := uuid.NewString()
 	key := uuid.NewString()
 	send := func(headers map[string]string) *httptest.ResponseRecorder {
-		req := httptest.NewRequest(http.MethodPost, "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/"+id+"/process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi", strings.NewReader("{}"))
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/"+id+"/process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi", strings.NewReader("{\"source\":\"api-test\"}"))
 		for k, v := range headers {
 			req.Header.Set(k, v)
 		}
@@ -52,7 +52,8 @@ func TestHTTPCommandReachesTheOutboxForTheTokenTenant(t *testing.T) {
 	if rec := send(map[string]string{"X-Tenant-Id": tenant}); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("X-Tenant-Id alone: status %d", rec.Code)
 	}
-	headers := map[string]string{"Authorization": "Bearer " + httpapi.SignJWT(map[string]any{httpapi.TenantClaim: tenant}, httpSecret), "Idempotency-Key": key, "X-Tenant-Id": "someone-else"}
+	token := "Bearer " + httpapi.SignJWT(map[string]any{httpapi.TenantClaim: tenant, "sub": "u1", "roles": []any{}, "permissions": []any{}}, httpSecret)
+	headers := map[string]string{"Authorization": token, "Idempotency-Key": key, "X-Tenant-Id": "someone-else"}
 	if rec := send(headers); rec.Code != http.StatusAccepted {
 		t.Fatalf("first: status %d: %s", rec.Code, rec.Body.String())
 	}
@@ -65,5 +66,15 @@ func TestHTTPCommandReachesTheOutboxForTheTokenTenant(t *testing.T) {
 	var stored string
 	if err := pool.QueryRow(ctx, "SELECT tenant_id FROM ghk_outbox WHERE aggregate_id = $1", id).Scan(&stored); err != nil || stored != tenant {
 		t.Fatalf("outbox tenant %q, err %v", stored, err)
+	}
+	// The read returns what the command wrote (3.8.0: the Go kernel stored {} and answered no read).
+	read := httptest.NewRequest(http.MethodGet, "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/"+id, nil)
+	read.Header.Set("Authorization", token)
+	got := httptest.NewRecorder()
+	router.ServeHTTP(got, read)
+	var item map[string]any
+	_ = json.Unmarshal(got.Body.Bytes(), &item)
+	if got.Code != http.StatusOK || item["id"] != id || item["source"] != "api-test" {
+		t.Fatalf("read: status %d body %s", got.Code, got.Body.String())
 	}
 }

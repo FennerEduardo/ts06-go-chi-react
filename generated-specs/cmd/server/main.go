@@ -43,6 +43,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	// The service that hosts the Login feature creates GHK_ADMIN_EMAIL / GHK_ADMIN_PASSWORD (idempotent).
+	if admin, ok := any(commands).(interface{ BootstrapAdmin(context.Context) error }); ok {
+		if err := admin.BootstrapAdmin(ctx); err != nil {
+			log.Printf("admin bootstrap: %v", err)
+		}
+	}
 	if runtime.BrokerConfigured() {
 		go relayOutbox(ctx, pool)
 	} else {
