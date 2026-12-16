@@ -122,6 +122,7 @@ func commandHandler(commands CommandPort, jwtSecret, aggregateType string) http.
 			Payload:        runtime.Stored(aggregateType, payload),
 			IdempotencyKey: req.Header.Get("Idempotency-Key"),
 			Traceparent:    req.Header.Get("traceparent"),
+			Caller:         &who,
 		})
 		if err != nil {
 			writeError(w, err)

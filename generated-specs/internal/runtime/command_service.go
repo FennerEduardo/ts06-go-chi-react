@@ -66,6 +66,9 @@ type CommandRequest struct {
 	IdempotencyKey string
 	// Traceparent is the incoming W3C trace context (e.g. from the HTTP request).
 	Traceparent string
+	// Caller is who runs the command (the validated token); nil for internal use. On a feature with @owner it limits
+	// the command to the caller's own aggregates (3.8.0, PostgreSQL kernel).
+	Caller *Caller
 }
 
 type CommandResult struct {
@@ -151,7 +154,8 @@ func (svc *CommandService) Handle(ctx context.Context, req CommandRequest) (resu
 	var state string
 	var version int64
 	var loaded *string
-	err = tx.QueryRow(ctx, "SELECT state, version FROM "+svc.s+".ghk_aggregates WHERE tenant_id = $1 AND aggregate_type = $2 AND id = $3 FOR UPDATE", req.TenantID, aggregateType, req.AggregateID).Scan(&state, &version)
+	var ownerID *string
+	err = tx.QueryRow(ctx, "SELECT state, version, owner_id FROM "+svc.s+".ghk_aggregates WHERE tenant_id = $1 AND aggregate_type = $2 AND id = $3 FOR UPDATE", req.TenantID, aggregateType, req.AggregateID).Scan(&state, &version, &ownerID)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		err = nil
@@ -160,6 +164,14 @@ func (svc *CommandService) Handle(ctx context.Context, req CommandRequest) (resu
 	}
 	if err != nil {
 		return result, err
+	}
+	// BOLA: another owner's aggregate does not exist for this caller (404, not 403: its existence is not revealed).
+	scope, limited := OwnerScope(aggregateType, req.Caller)
+	if loaded != nil && limited && (scope == "" || ownerID == nil || *ownerID != scope) {
+		return result, fmt.Errorf("%w: %s %s was not found", ErrNotFound, aggregateType, req.AggregateID)
+	}
+	if loaded == nil && limited && scope == "" {
+		return result, fmt.Errorf("%w: %s needs a token with a subject (sub) to own what it creates", ErrForbidden, aggregateType)
 	}
 	done, err := apply(req.AggregateID, loaded, version, req.Command, domain.Command{ID: req.AggregateID, Payload: req.Payload})
 	if err != nil {
@@ -173,6 +185,9 @@ func (svc *CommandService) Handle(ctx context.Context, req CommandRequest) (resu
 	}
 	// The read model (3.8.0): the fields the command wrote, without secrets; a deleting command hides it from the reads.
 	if err = keepReadModel(ctx, tx, svc.s, req.TenantID, aggregateType, req.AggregateID, req.Payload, Contracts[aggregateType].Commands[req.Command].Deletes); err != nil {
+		return result, err
+	}
+	if err = keepOwner(ctx, tx, svc.s, req, aggregateType, ownerID, scope, limited); err != nil {
 		return result, err
 	}
 	payload, err := json.Marshal(event)
@@ -229,6 +244,38 @@ func keepReadModel(ctx context.Context, tx pgx.Tx, s, tenant, aggregateType, id 
 	return err
 }
 
+// keepOwner sets who owns the aggregate (OWASP API1, BOLA) once, when it is created: the caller, or the payload's
+// owner field when a bypass role (a teller) creates it for a customer. Its field in the read model always names it.
+func keepOwner(ctx context.Context, tx pgx.Tx, s string, req CommandRequest, aggregateType string, current *string, scope string, limited bool) error {
+	field := Contracts[aggregateType].Owner
+	if field == nil || *field == "" {
+		return nil
+	}
+	owner := ""
+	switch {
+	case current != nil:
+		owner = *current
+	case limited:
+		owner = scope
+	default:
+		if v, ok := req.Payload[*field]; ok && v != nil && fmt.Sprint(v) != "" {
+			owner = fmt.Sprint(v)
+		} else if req.Caller != nil {
+			owner = req.Caller.Subject
+		}
+	}
+	if owner == "" {
+		return nil
+	}
+	named, err := json.Marshal(map[string]string{*field: owner})
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, "UPDATE "+s+".ghk_aggregates SET owner_id = $4, data = (COALESCE(NULLIF(data, ''), '{}')::jsonb || $5::jsonb)::text WHERE tenant_id = $1 AND aggregate_type = $2 AND id = $3",
+		req.TenantID, aggregateType, req.AggregateID, owner, string(named))
+	return err
+}
+
 func readItem(aggregateType, id, state string, version int64, raw string) ReadItem {
 	data := map[string]any{}
 	_ = json.Unmarshal([]byte(raw), &data)
@@ -251,6 +298,14 @@ func (svc *CommandService) List(ctx context.Context, tenantID, aggregateType str
 	}
 	where := "tenant_id = $1 AND aggregate_type = $2 AND NOT deleted"
 	params := []any{tenantID, aggregateType}
+	// BOLA: a caller limited to its own aggregates lists only those.
+	if scope, limited := OwnerScope(aggregateType, &caller); limited {
+		if scope == "" {
+			return ListResult{Items: []ReadItem{}, Page: page, Size: size}, nil
+		}
+		params = append(params, scope)
+		where += fmt.Sprintf(" AND owner_id = $%d", len(params))
+	}
 	keys := make([]string, 0, len(filters))
 	for k := range filters {
 		keys = append(keys, k)
@@ -291,8 +346,13 @@ func (svc *CommandService) Get(ctx context.Context, tenantID, aggregateType, id 
 	}
 	var state, data string
 	var version int64
-	err := svc.pool.QueryRow(ctx, "SELECT state, version, data FROM "+svc.s+".ghk_aggregates WHERE tenant_id = $1 AND aggregate_type = $2 AND id = $3 AND NOT deleted",
-		tenantID, aggregateType, id).Scan(&state, &version, &data)
+	var owner *string
+	err := svc.pool.QueryRow(ctx, "SELECT state, version, data, owner_id FROM "+svc.s+".ghk_aggregates WHERE tenant_id = $1 AND aggregate_type = $2 AND id = $3 AND NOT deleted",
+		tenantID, aggregateType, id).Scan(&state, &version, &data, &owner)
+	// BOLA: another owner's aggregate is not found (404, not 403: its existence is not revealed).
+	if scope, limited := OwnerScope(aggregateType, &caller); err == nil && limited && (scope == "" || owner == nil || *owner != scope) {
+		err = pgx.ErrNoRows
+	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, fmt.Errorf("%w: %s %s", ErrNotFound, aggregateType, id)
 	}

@@ -56,6 +56,23 @@ type Caller struct {
 	Permissions []string
 }
 
+// OwnerBypassRoles are the roles that act on every aggregate of the tenant whoever owns it
+// (GHK_OWNER_BYPASS_ROLES, e.g. "teller,backoffice").
+func OwnerBypassRoles() []string {
+	return strings.FieldsFunc(os.Getenv("GHK_OWNER_BYPASS_ROLES"), func(r rune) bool { return r == ',' || r == ' ' })
+}
+
+// OwnerScope is the owner a caller is limited to on an aggregate type with @owner (OWASP API1, BOLA): its subject,
+// or "" when its token has none. limited is false when there is no limit: no caller (internal use), no owner on the
+// type, or a role of GHK_OWNER_BYPASS_ROLES.
+func OwnerScope(aggregateType string, caller *Caller) (scope string, limited bool) {
+	owner := Contracts[aggregateType].Owner
+	if caller == nil || owner == nil || *owner == "" || hasAny(OwnerBypassRoles(), caller.Roles) {
+		return "", false
+	}
+	return caller.Subject, true
+}
+
 // ErrForbidden: the caller lacks a role or permission the operation needs (403).
 var ErrForbidden = errors.New("forbidden")
 

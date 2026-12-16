@@ -13,30 +13,34 @@ import (
 
 type world struct {
 	aggregate *domain.OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiAggregate
+	ghk       *ghkAPI
 }
 
 func (w *world) GivenUnComandoCreateOrderCommandEnviadoAApiV1OrdersConIdempotencyKe(ctx context.Context) error {
-	// Pending: drive w.aggregate (or the HTTP API) and assert the outcome.
-	return godog.ErrPending
+	// Kernel step (given_un_comando_create_order_command_enviado_a_api_v1_orders_con_idempotency_ke): the aggregate exists: POST /api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/{id}/process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi with a valid payload.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.command("process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi", "{}")
 }
 
 func (w *world) WhenLaRutaChiProcesaLaPeticionDentroDeUnContextWithTimeoutDe5Segu(ctx context.Context) error {
-	// Pending: drive w.aggregate (or the HTTP API) and assert the outcome.
+	// Pending: domain behaviour. Drive w.aggregate (or the HTTP API) and assert the outcome.
 	return godog.ErrPending
 }
 
 func (w *world) ThenDebeAbrirUnaTransaccionPgxTxYRegistrarElAgregadoYElRegistroOut(ctx context.Context) error {
-	// Pending: drive w.aggregate (or the HTTP API) and assert the outcome.
+	// Pending: domain behaviour. Drive w.aggregate (or the HTTP API) and assert the outcome.
 	return godog.ErrPending
 }
 
 func (w *world) ThenDebeDevolverHttp201CreatedConElPayloadJsonIdeomaticoEnGo(ctx context.Context) error {
-	// Pending: drive w.aggregate (or the HTTP API) and assert the outcome.
+	// Pending: domain behaviour. Drive w.aggregate (or the HTTP API) and assert the outcome.
 	return godog.ErrPending
 }
 
 func (w *world) ThenLaSuiteGoTestRaceDebeVerificarLaAusenciaDeCondicionesDeCarrera(ctx context.Context) error {
-	// Pending: drive w.aggregate (or the HTTP API) and assert the outcome.
+	// Pending: domain behaviour. Drive w.aggregate (or the HTTP API) and assert the outcome.
 	return godog.ErrPending
 }
 
@@ -45,6 +49,7 @@ func initializeScenario(sc *godog.ScenarioContext) {
 	sc.Before(func(ctx context.Context, _ *godog.Scenario) (context.Context, error) {
 		aggregate, err := domain.NewOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiAggregate("scenario-aggregate")
 		w.aggregate = aggregate
+		w.ghk = newGhkAPI("/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi", []string{}, []string{})
 		return ctx, err
 	})
 	sc.Step(`^un comando \x60CreateOrderCommand\x60 enviado a \x60\/api\/v1\/orders\x60 con \x60idempotency_key\x60 "IDEM-GO-122"$`, w.GivenUnComandoCreateOrderCommandEnviadoAApiV1OrdersConIdempotencyKe)
