@@ -28,13 +28,18 @@ type ReadPort interface {
 	Get(ctx context.Context, tenantID, aggregateType, id string, caller runtime.Caller) (runtime.ReadItem, error)
 }
 
+// QueryPort is the named queries of the features (GET <route>/queries/<name>, 3.8.0 PD-05).
+type QueryPort interface {
+	Query(ctx context.Context, tenantID, aggregateType, name string, filters map[string]string, page, size int, caller runtime.Caller) (runtime.ListResult, error)
+}
+
 // AuthPort is the sign-in of the service that hosts the Login feature.
 type AuthPort interface {
 	Authenticate(ctx context.Context, tenantID, email, password string) (*runtime.Account, error)
 	Register(ctx context.Context, tenantID string, input map[string]any, roles, permissions []string) (*runtime.Account, error)
 }
 
-var statusCodes = map[string]int{"created": http.StatusAccepted, "replayed": http.StatusOK, "in-progress": http.StatusConflict}
+var statusCodes = map[string]int{"created": http.StatusAccepted, "replayed": http.StatusOK, "in-progress": http.StatusConflict, "key-reused": http.StatusUnprocessableEntity}
 
 // routes of every aggregate of the service: the command route and its aggregate type.
 var routes = map[string]string{"/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi": "OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi"}
@@ -56,6 +61,9 @@ func NewRouter(commands CommandPort, jwtSecret string) http.Handler {
 		if hasReads {
 			r.Get(path, listHandler(reads, jwtSecret, aggregateType))
 			r.Get(path+"/{id}", getHandler(reads, jwtSecret, aggregateType))
+		}
+		if queries, ok := commands.(QueryPort); ok {
+			r.Get(path+"/queries/{name}", queryHandler(queries, jwtSecret, aggregateType))
 		}
 	}
 	return r
@@ -153,6 +161,32 @@ func listHandler(reads ReadPort, jwtSecret, aggregateType string) http.HandlerFu
 			}
 		}
 		result, err := reads.List(req.Context(), tenant, aggregateType, filters, page, size, who)
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, result)
+	}
+}
+
+// queryHandler serves a named query: the list with the query's roles; a By<Field> query requires that filter.
+func queryHandler(queries QueryPort, jwtSecret, aggregateType string) http.HandlerFunc {
+	return func(w http.ResponseWriter, req *http.Request) {
+		tenant, who, ok := caller(req, jwtSecret)
+		if !ok {
+			unauthorized(w)
+			return
+		}
+		query := req.URL.Query()
+		page, _ := strconv.Atoi(query.Get("page"))
+		size, _ := strconv.Atoi(query.Get("size"))
+		filters := map[string]string{}
+		for k := range query {
+			if k != "page" && k != "size" {
+				filters[k] = query.Get(k)
+			}
+		}
+		result, err := queries.Query(req.Context(), tenant, aggregateType, chi.URLParam(req, "name"), filters, page, size, who)
 		if err != nil {
 			writeError(w, err)
 			return

@@ -143,6 +143,33 @@ func (g *ghkAPI) repeat(name, sample string) error {
 	return g.send(http.MethodPost, g.route+"/"+g.aggregateID+"/"+g.lastCommand, g.lastActor, g.lastBody, g.lastKey)
 }
 
+// repeatChanged sends the previous request's Idempotency-Key with another body: change merged into its body (3.8.0 PD-02).
+func (g *ghkAPI) repeatChanged(name, sample, change string) error {
+	if g.lastCommand == "" {
+		if err := g.command(name, sample); err != nil {
+			return err
+		}
+	}
+	body := map[string]any{}
+	_ = json.Unmarshal([]byte(g.lastBody), &body)
+	if err := json.Unmarshal([]byte(change), &body); err != nil {
+		return err
+	}
+	return g.send(http.MethodPost, g.route+"/"+g.aggregateID+"/"+g.lastCommand, g.lastActor, ghkJSON(body), g.lastKey)
+}
+
+// expectKeyReused: the last answer refused an Idempotency-Key used with another body (422 IDEMPOTENCY_KEY_REUSED).
+func (g *ghkAPI) expectKeyReused() error {
+	a, err := g.last()
+	if err != nil {
+		return err
+	}
+	if a.status != 422 || (ghkField(a.body, "code") != "IDEMPOTENCY_KEY_REUSED" && ghkField(a.body, "status") != "key-reused") {
+		return fmt.Errorf("expected 422 IDEMPOTENCY_KEY_REUSED, got %d: %s", a.status, ghkJSON(a.body))
+	}
+	return nil
+}
+
 func (g *ghkAPI) read(asOther bool) error {
 	who := g.actor
 	if asOther {

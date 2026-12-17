@@ -38,12 +38,30 @@ type AggregateContract struct {
 	Get      OperationContract            `json:"get"`
 	Grants   map[string]string            `json:"grants"`
 	Owner    *string                      `json:"owner"`
+	// Queries are the named queries (GET <route>/queries/<name>, 3.8.0 PD-05); Schedules the scheduled commands.
+	Queries   map[string]QueryContract `json:"queries"`
+	Schedules []ScheduleContract       `json:"schedules"`
+}
+
+// QueryContract is a named query: its roles, and the field a By<Field> query requires.
+type QueryContract struct {
+	Roles       []string `json:"roles"`
+	Permissions []string `json:"permissions"`
+	Public      bool     `json:"public"`
+	By          *string  `json:"by"`
+}
+
+// ScheduleContract is a scheduled command: a five-field cron (UTC) or an interval in ms (scheduler.go).
+type ScheduleContract struct {
+	Command string  `json:"command"`
+	Cron    *string `json:"cron"`
+	EveryMs *int64  `json:"everyMs"`
 }
 
 // Contracts holds every aggregate type of the service, from its features.
 var Contracts = func() map[string]AggregateContract {
 	out := map[string]AggregateContract{}
-	if err := json.Unmarshal([]byte("{\"OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi\":{\"fields\":[],\"commands\":{\"process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi\":{\"fields\":[],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{},\"owner\":null}}"), &out); err != nil {
+	if err := json.Unmarshal([]byte("{\"OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi\":{\"fields\":[],\"commands\":{\"process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi\":{\"fields\":[],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{},\"owner\":null,\"queries\":{},\"schedules\":[]}}"), &out); err != nil {
 		panic(err)
 	}
 	return out
@@ -132,6 +150,11 @@ func hasAny(want, have []string) bool {
 		}
 	}
 	return false
+}
+
+// QueryKey is the contract key of a named query from its route segment (list-overdue-orders → list_overdue_orders).
+func QueryKey(name string) string {
+	return strings.ReplaceAll(name, "-", "_")
 }
 
 // Authorize fails with ErrForbidden unless the caller has one of the roles and one of the permissions of op.

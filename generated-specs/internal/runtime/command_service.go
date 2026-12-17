@@ -2,6 +2,8 @@ package runtime
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -78,6 +80,17 @@ type CommandResult struct {
 	Version     int64  `json:"version,omitempty"`
 }
 
+// bodyFingerprint (3.8.0 PD-02) is the fingerprint of a command's body (json.Marshal sorts the keys), kept with its
+// Idempotency-Key: the same key with another body is refused (key-reused, 422) instead of replayed.
+func bodyFingerprint(payload map[string]any) string {
+	if payload == nil {
+		payload = map[string]any{}
+	}
+	canonical, _ := json.Marshal(payload)
+	sum := sha256.Sum256(canonical)
+	return hex.EncodeToString(sum[:])[:32]
+}
+
 // CommandService executes a command in one transaction: idempotency claim, aggregate load
 // (FOR UPDATE), domain logic, aggregate save and outbox insert. A domain error rolls back everything.
 type CommandService struct {
@@ -127,6 +140,8 @@ func (svc *CommandService) Handle(ctx context.Context, req CommandRequest) (resu
 	defer tx.Rollback(ctx) //nolint:errcheck // no-op after commit
 
 	if req.IdempotencyKey != "" {
+		// 3.8.0 PD-02: the body's fingerprint goes in a row of its own (<key>#body); the response keeps its shape.
+		body := bodyFingerprint(req.Payload)
 		tag, err := tx.Exec(ctx, "INSERT INTO "+svc.s+".ghk_idempotency (tenant_id, key, status) VALUES ($1, $2, 'PROCESSING') ON CONFLICT DO NOTHING", req.TenantID, req.IdempotencyKey)
 		if err != nil {
 			return result, err
@@ -137,8 +152,17 @@ func (svc *CommandService) Handle(ctx context.Context, req CommandRequest) (resu
 			if err := tx.QueryRow(ctx, "SELECT status, response FROM "+svc.s+".ghk_idempotency WHERE tenant_id = $1 AND key = $2", req.TenantID, req.IdempotencyKey).Scan(&status, &response); err != nil {
 				return result, err
 			}
+			var seen string
+			var unused *string
+			seenErr := tx.QueryRow(ctx, "SELECT status, response FROM "+svc.s+".ghk_idempotency WHERE tenant_id = $1 AND key = $2", req.TenantID, req.IdempotencyKey+"#body").Scan(&seen, &unused)
+			if seenErr != nil && !errors.Is(seenErr, pgx.ErrNoRows) {
+				return result, seenErr
+			}
 			if err := tx.Commit(ctx); err != nil {
 				return result, err
+			}
+			if seenErr == nil && seen != body {
+				return CommandResult{Status: "key-reused", AggregateID: req.AggregateID}, nil
 			}
 			if status == "COMPLETED" && response != nil {
 				if err := json.Unmarshal([]byte(*response), &result); err != nil {
@@ -148,6 +172,9 @@ func (svc *CommandService) Handle(ctx context.Context, req CommandRequest) (resu
 				return result, nil
 			}
 			return CommandResult{Status: "in-progress", AggregateID: req.AggregateID}, nil
+		}
+		if _, err := tx.Exec(ctx, "INSERT INTO "+svc.s+".ghk_idempotency (tenant_id, key, status) VALUES ($1, $2, $3)", req.TenantID, req.IdempotencyKey+"#body", body); err != nil {
+			return result, err
 		}
 	}
 
@@ -290,6 +317,45 @@ func (svc *CommandService) List(ctx context.Context, tenantID, aggregateType str
 	if err := Authorize(Contracts[aggregateType].List, caller, aggregateType+".list"); err != nil {
 		return ListResult{}, err
 	}
+	return svc.items(ctx, tenantID, aggregateType, filters, page, size, caller)
+}
+
+// Query runs a named query of the features (3.8.0 PD-05), GET <route>/queries/<name>: the list with the query's own
+// roles. A By<Field> query requires that filter (422); an unknown name is ErrNotFound.
+func (svc *CommandService) Query(ctx context.Context, tenantID, aggregateType, name string, filters map[string]string, page, size int, caller Caller) (ListResult, error) {
+	key := QueryKey(name)
+	query, ok := Contracts[aggregateType].Queries[key]
+	if !ok {
+		return ListResult{}, fmt.Errorf("%w: %s has no query %s", ErrNotFound, aggregateType, name)
+	}
+	if err := Authorize(OperationContract{Roles: query.Roles, Permissions: query.Permissions}, caller, aggregateType+"."+key); err != nil {
+		return ListResult{}, err
+	}
+	if query.By != nil && *query.By != "" && filters[*query.By] == "" {
+		return ListResult{}, &PayloadError{Errors: []FieldError{{Field: *query.By, Rule: "required", Message: *query.By + " is required"}}}
+	}
+	return svc.items(ctx, tenantID, aggregateType, filters, page, size, caller)
+}
+
+// ScheduledTargets lists every live aggregate of a type, in every tenant: what a scheduled command runs on.
+func (svc *CommandService) ScheduledTargets(ctx context.Context, aggregateType string) ([][2]string, error) {
+	rows, err := svc.pool.Query(ctx, "SELECT tenant_id, id FROM "+svc.s+".ghk_aggregates WHERE aggregate_type = $1 AND NOT deleted ORDER BY tenant_id, id", aggregateType)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	targets := [][2]string{}
+	for rows.Next() {
+		var tenant, id string
+		if err := rows.Scan(&tenant, &id); err != nil {
+			return nil, err
+		}
+		targets = append(targets, [2]string{tenant, id})
+	}
+	return targets, rows.Err()
+}
+
+func (svc *CommandService) items(ctx context.Context, tenantID, aggregateType string, filters map[string]string, page, size int, caller Caller) (ListResult, error) {
 	if page < 1 {
 		page = 1
 	}

@@ -187,6 +187,27 @@ func TestIT2ConcurrentIdempotentRequests(t *testing.T) {
 	}
 }
 
+// TestIT2bSameKeyWithAnotherBodyIsRefused (3.8.0 PD-02): a key replays only its own body.
+func TestIT2bSameKeyWithAnotherBodyIsRefused(t *testing.T) {
+	e := setup(t)
+	svc := e.service(t)
+	send := func(body string) CommandResult {
+		r, err := svc.Handle(e.ctx, CommandRequest{TenantID: "t1", AggregateID: "agg-r", Command: command, Payload: map[string]any{"ghk_probe": body}, IdempotencyKey: "key-r"})
+		must(t, err)
+		return r
+	}
+	send("first body")
+	if r := send("first body"); r.Status != "replayed" {
+		t.Fatalf("same body: %+v, want replayed", r)
+	}
+	if r := send("another body"); r.Status != "key-reused" {
+		t.Fatalf("another body: %+v, want key-reused", r)
+	}
+	if n := e.count(t, "ghk_outbox", "aggregate_id = $1", "agg-r"); n != 1 {
+		t.Fatalf("outbox rows = %d, want 1", n)
+	}
+}
+
 func TestIT3ConcurrentRelaysPublishExactlyOnce(t *testing.T) {
 	e := setup(t)
 	svc := e.service(t)

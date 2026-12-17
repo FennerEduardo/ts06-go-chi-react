@@ -49,6 +49,8 @@ func main() {
 			log.Printf("admin bootstrap: %v", err)
 		}
 	}
+	// The scheduled commands of the features (internal/runtime/scheduler.go); GHK_SCHEDULER=false turns them off.
+	go runtime.RunScheduler(ctx, runtime.SchedulerPortFor(commands))
 	if runtime.BrokerConfigured() {
 		go relayOutbox(ctx, pool)
 	} else {
