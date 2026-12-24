@@ -1,7 +1,7 @@
 {
-  "$schema": "https://unpkg.com/gherkin-ai@3.8/schemas/state/inventory.schema.json",
+  "$schema": "https://unpkg.com/gherkin-ai@3.9/schemas/state/inventory.schema.json",
   "version": "2",
-  "cliVersion": "3.8.0",
+  "cliVersion": "3.9.0",
   "features": {
     "features/go_chi_saga.feature": {
       "checksum": "cce68ef84237f44654a3b4a602eb3b62bf83fe8ab0a47fd57ba4a51904ada150",
@@ -11,7 +11,7 @@
         "openapi.json": "66439485f9001a86acb861b7ed0e6d35586f7e480dafbe250b6feefa32dbdcba",
         "contracts/go-chi-saga/asyncapi.json": "42be6e80036d6d240464f9944ad531176e532396684c75c0c5e4be642af207cb",
         "asyncapi.json": "5319c819d1bc3eebcf45194670fb3cff8cea7c53ff602dc0fb8941ff18041a41",
-        "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go": "3e3c7ee688cfd6b21d8c05809a21ffa9b3f4e4d1d20295bcff6acd628d0c676d",
+        "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go": "0269827d512ae49d2441eaf8a0acc395ba2e9ce6e88569e295d4b25f2ffeca9e",
         "internal/contracts/ports.go": "e392a3271e6e1e142ce4d6f847b78618e41a29dd1a956f583de1c42a923a5a9a"
       }
     }
@@ -76,9 +76,9 @@
     {
       "filePath": "docker-compose.yml",
       "type": "config",
-      "checksum": "dddec1d5090c8faf01beb849a6c91b325b4fa5bbc8f68f887213882e6942719f",
+      "checksum": "ed155f648598cdfd2e9d4cf3b8a34199747264c511b2134149139612c9f92cd9",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-12-11T01:55:29.526Z"
+      "generatedAt": "2026-12-24T15:21:47.540Z"
     },
     {
       "filePath": "Dockerfile",
@@ -223,9 +223,9 @@
     {
       "filePath": "internal/contracts/orquestaciondesagaidempotentecongoroutinesengo122ychi.contract.go",
       "type": "contract",
-      "checksum": "3e3c7ee688cfd6b21d8c05809a21ffa9b3f4e4d1d20295bcff6acd628d0c676d",
+      "checksum": "0269827d512ae49d2441eaf8a0acc395ba2e9ce6e88569e295d4b25f2ffeca9e",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-12-11T01:55:29.526Z"
+      "generatedAt": "2026-12-24T15:21:47.540Z"
     },
     {
       "filePath": "internal/contracts/ports.go",
@@ -314,9 +314,9 @@
     {
       "filePath": "internal/runtime/contract.go",
       "type": "test",
-      "checksum": "0575184e390e33aa0768a9ee1350bb6857d9f87501061ffb880b5acdff07daac",
+      "checksum": "20c45de5bc225b83f3398d8a29e21607e7ccbf91197f5714bd6e851939c3b9a6",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-12-17T15:05:13.982Z"
+      "generatedAt": "2026-12-24T15:21:47.540Z"
     },
     {
       "filePath": "internal/runtime/http_integration_test.go",
@@ -398,9 +398,9 @@
     {
       "filePath": "prompts/go-chi-saga/brief.md",
       "type": "prompt",
-      "checksum": "83dac3aecd29dbed9786a627295dd3e6cfb288b0c9778e8836da0453d17f6f93",
+      "checksum": "2f322860c07b65926cd3e2e84197e0d4668acaf3981e1a6f9c23eccfac3b7e90",
       "feature": "features/go_chi_saga.feature",
-      "generatedAt": "2026-12-16T03:43:58.858Z"
+      "generatedAt": "2026-12-24T15:21:47.540Z"
     },
     {
       "filePath": "seed.sql",

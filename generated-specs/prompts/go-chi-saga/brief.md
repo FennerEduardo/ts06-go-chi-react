@@ -1,7 +1,5 @@
 # Orquestación de Saga Idempotente con Goroutines en Go 1.22 y chi
 
-The developer reads Spanish: write explanations and code comments in Spanish; keep the names the specification uses.
-
 ## Goal
 
 Make the scenarios of `features/go_chi_saga.feature` pass in this go/chi project. The feature file is the contract: reviewers and `ghk converge` measure the code against it, so behaviour it does not describe is out of scope, and a scenario that only passes with a placeholder does not count.

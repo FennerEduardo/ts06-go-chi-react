@@ -173,10 +173,10 @@ var (
 	uuidPattern  = regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 	moneyPattern = regexp.MustCompile(`^-?\d{1,18}(\.\d+)?$`)
 	currencyCode = regexp.MustCompile(`^[A-Z]{3}$`)
-	secretField  = regexp.MustCompile(`(?i)^(password|password_confirmation|current_password|new_password|passwd|secret|token|api_key|apikey)$`)
+	secretField  = regexp.MustCompile(`(?i)^(password|password_?confirmation|current_?password|new_?password|passwd|secret|token|api_?key)$`)
 	fieldName    = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 	currencyScales = map[string]int{"BIF": 0, "CLP": 0, "DJF": 0, "GNF": 0, "ISK": 0, "JPY": 0, "KMF": 0, "KRW": 0, "PYG": 0, "RWF": 0, "UGX": 0, "UYI": 0, "VND": 0, "VUV": 0, "XAF": 0, "XOF": 0, "XPF": 0, "BHD": 3, "IQD": 3, "JOD": 3, "KWD": 3, "LYD": 3, "OMR": 3, "TND": 3, "CLF": 4, "UYW": 4}
-	currencyFields = []string{"currency", "moneda", "currency_code"}
+	currencyFields = []string{"currency", "moneda", "divisa", "currency_code", "currencyCode", "Currency", "Moneda", "Divisa", "CurrencyCode"}
 )
 
 func isEmpty(v any) bool { return v == nil || v == "" }
@@ -311,6 +311,10 @@ func FieldErrors(op OperationContract, payload map[string]any) []FieldError {
 				_, decimals, _ := strings.Cut(s, ".")
 				if !ok || !moneyPattern.MatchString(s) || len(decimals) > scaleOf(payload) {
 					fail(name, fmt.Sprintf("must be an amount as text with at most %d decimals, e.g. \"1250.00\"", scaleOf(payload)))
+				}
+			case "unsigned":
+				if strings.HasPrefix(strings.TrimSpace(fmt.Sprint(v)), "-") {
+					fail(name, "must not be negative")
 				}
 			case "currency":
 				if s, ok := v.(string); !ok || !currencyCode.MatchString(s) {
