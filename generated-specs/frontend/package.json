@@ -1,5 +1,5 @@
 {
-  "name": "orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi-frontend",
+  "name": "order-frontend",
   "private": true,
   "version": "0.1.0",
   "type": "module",

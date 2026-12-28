@@ -1,4 +1,4 @@
-# ADR 001: Architecture Decisions for Orquestación de Saga Idempotente con Goroutines en Go 1.22 y chi
+# ADR 001: Architecture Decisions for Pedidos con saga idempotente
 
 ## Status
 Accepted

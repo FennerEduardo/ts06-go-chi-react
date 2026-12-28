@@ -11,7 +11,7 @@ import (
 var propagator = propagation.TraceContext{}
 
 // Tracer uses the globally registered provider (configure exporters with the OTEL_* variables).
-func Tracer() trace.Tracer { return otel.Tracer("orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi") }
+func Tracer() trace.Tracer { return otel.Tracer("order") }
 
 // ContextFrom returns a context whose parent is the span described by an incoming traceparent.
 func ContextFrom(ctx context.Context, traceparent string) context.Context {

@@ -12,51 +12,174 @@ import (
 )
 
 type world struct {
-	aggregate *domain.OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiAggregate
+	aggregate *domain.OrderAggregate
 	ghk       *ghkAPI
 }
 
-func (w *world) GivenUnComandoCreateOrderCommandEnviadoAApiV1OrdersConIdempotencyKe(ctx context.Context) error {
-	// Kernel step (given_un_comando_create_order_command_enviado_a_api_v1_orders_con_idempotency_ke): the aggregate exists: POST /api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/{id}/process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi with a valid payload.
+func (w *world) WhenElClienteConfirmaUnPedido(ctx context.Context, table *godog.Table) error {
+	// Kernel step (when_el_cliente_confirma_un_pedido): POST /api/v1/order/{id}/confirm_order.
 	if !ghkReady() {
 		return godog.ErrPending
 	}
-	return w.ghk.command("process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi", "{}")
+	return w.ghk.command("confirm_order", ghkRow(table))
 }
 
-func (w *world) WhenLaRutaChiProcesaLaPeticionDentroDeUnContextWithTimeoutDe5Segu(ctx context.Context) error {
+func (w *world) ThenElPedidoQuedaRegistrado(ctx context.Context) error {
+	// Kernel step (then_el_pedido_queda_registrado): the kernel accepted the request (2xx).
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.expectStatus(0)
+}
+
+func (w *world) ThenSePuedeConsultarConLosDatosEnviados(ctx context.Context) error {
+	// Kernel step (then_se_puede_consultar_con_los_datos_enviados): GET /api/v1/order/{id} returns what the command wrote.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.expectReadBack()
+}
+
+func (w *world) ThenSePublicaUnEventoOrderConfirmed(ctx context.Context) error {
 	// Pending: domain behaviour. Drive w.aggregate (or the HTTP API) and assert the outcome.
 	return godog.ErrPending
 }
 
-func (w *world) ThenDebeAbrirUnaTransaccionPgxTxYRegistrarElAgregadoYElRegistroOut(ctx context.Context) error {
+func (w *world) GivenUnPedidoRegistradoConLaClaveDeIdempotenciaIdemGo122(ctx context.Context) error {
+	// Kernel step (given_un_pedido_registrado_con_la_clave_de_idempotencia_idem_go_122): the aggregate exists: POST /api/v1/order/{id}/confirm_order with a valid payload.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.command("confirm_order", "{\"product_code\":\"sample text value\",\"quantity\":1,\"amount\":\"1250.00\",\"currency\":\"USD\"}")
+}
+
+func (w *world) WhenElClienteEnviaLaMismaSolicitudDosVecesConLaMismaClaveDeIdempot(ctx context.Context) error {
+	// Kernel step (when_el_cliente_envia_la_misma_solicitud_dos_veces_con_la_misma_clave_de_idempot): the previous request again, same body and Idempotency-Key.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.repeat("confirm_order", "{\"product_code\":\"sample text value\",\"quantity\":1,\"amount\":\"1250.00\",\"currency\":\"USD\"}")
+}
+
+func (w *world) ThenExisteUnSoloPedido(ctx context.Context) error {
+	// Kernel step (then_existe_un_solo_pedido): the repeated request was a replay: same aggregate and version.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.expectOnce()
+}
+
+func (w *world) WhenElClienteRepiteLaSolicitudConLaMismaClaveDeIdempotenciaYOtrosD(ctx context.Context) error {
+	// Kernel step (when_el_cliente_repite_la_solicitud_con_la_misma_clave_de_idempotencia_y_otros_d): the previous Idempotency-Key with another body (product_code changed).
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.repeatChanged("confirm_order", "{\"product_code\":\"sample text value\",\"quantity\":1,\"amount\":\"1250.00\",\"currency\":\"USD\"}", "{\"product_code\":\"xample text value\"}")
+}
+
+func (w *world) ThenSeRechazaPorqueLaClaveDeIdempotenciaYaFueUsada(ctx context.Context) error {
+	// Kernel step (then_se_rechaza_porque_la_clave_de_idempotencia_ya_fue_usada): the kernel refused the reused Idempotency-Key: 422 IDEMPOTENCY_KEY_REUSED.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.expectKeyReused()
+}
+
+func (w *world) WhenElClienteConfirmaUnPedidoConEstosDatos(ctx context.Context, table *godog.Table) error {
+	// Kernel step (when_el_cliente_confirma_un_pedido_con_estos_datos): POST /api/v1/order/{id}/confirm_order.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.command("confirm_order", ghkRow(table))
+}
+
+func (w *world) ThenElPedidoEsRechazadoPorqueElImporteEsInvalido(ctx context.Context) error {
+	// Kernel step (then_el_pedido_es_rechazado_porque_el_importe_es_invalido): the kernel answered 422.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.expectStatus(422)
+}
+
+func (w *world) GivenUnPedidoRegistradoSinRespuestaDelPago(ctx context.Context) error {
+	// Kernel step (given_un_pedido_registrado_sin_respuesta_del_pago): the aggregate exists: POST /api/v1/order/{id}/confirm_order with a valid payload.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.command("confirm_order", "{\"product_code\":\"sample text value\",\"quantity\":1,\"amount\":\"1250.00\",\"currency\":\"USD\"}")
+}
+
+func (w *world) WhenElSistemaCancelaElPedido(ctx context.Context, table *godog.Table) error {
+	// Kernel step (when_el_sistema_cancela_el_pedido): POST /api/v1/order/{id}/cancel_order.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.command("cancel_order", ghkRow(table))
+}
+
+func (w *world) ThenLaCancelacionQuedaRegistrada(ctx context.Context) error {
+	// Kernel step (then_la_cancelacion_queda_registrada): the kernel accepted the request (2xx).
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.expectStatus(0)
+}
+
+func (w *world) ThenSePublicaUnEventoOrderCancelled(ctx context.Context) error {
 	// Pending: domain behaviour. Drive w.aggregate (or the HTTP API) and assert the outcome.
 	return godog.ErrPending
 }
 
-func (w *world) ThenDebeDevolverHttp201CreatedConElPayloadJsonIdeomaticoEnGo(ctx context.Context) error {
-	// Pending: domain behaviour. Drive w.aggregate (or the HTTP API) and assert the outcome.
-	return godog.ErrPending
+func (w *world) GivenUnPedidoRegistradoPorUnClienteAutenticado(ctx context.Context) error {
+	// Kernel step (given_un_pedido_registrado_por_un_cliente_autenticado): the aggregate exists: POST /api/v1/order/{id}/confirm_order with a valid payload.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.command("confirm_order", "{\"product_code\":\"sample text value\",\"quantity\":1,\"amount\":\"1250.00\",\"currency\":\"USD\"}")
 }
 
-func (w *world) ThenLaSuiteGoTestRaceDebeVerificarLaAusenciaDeCondicionesDeCarrera(ctx context.Context) error {
-	// Pending: domain behaviour. Drive w.aggregate (or the HTTP API) and assert the outcome.
-	return godog.ErrPending
+func (w *world) WhenOtroClienteConsultaElPedido(ctx context.Context) error {
+	// Kernel step (when_otro_cliente_consulta_el_pedido): GET /api/v1/order/{id} as another customer of the tenant.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.read(true)
+}
+
+func (w *world) ThenElPedidoNoSeEncuentra(ctx context.Context) error {
+	// Kernel step (then_el_pedido_no_se_encuentra): the kernel answered 404.
+	if !ghkReady() {
+		return godog.ErrPending
+	}
+	return w.ghk.expectStatus(404)
 }
 
 func initializeScenario(sc *godog.ScenarioContext) {
 	w := &world{}
 	sc.Before(func(ctx context.Context, _ *godog.Scenario) (context.Context, error) {
-		aggregate, err := domain.NewOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiAggregate("scenario-aggregate")
+		aggregate, err := domain.NewOrderAggregate("scenario-aggregate")
 		w.aggregate = aggregate
-		w.ghk = newGhkAPI("/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi", []string{}, []string{})
+		w.ghk = newGhkAPI("/api/v1/order", []string{}, []string{})
 		return ctx, err
 	})
-	sc.Step(`^un comando \x60CreateOrderCommand\x60 enviado a \x60\/api\/v1\/orders\x60 con \x60idempotency_key\x60 "IDEM-GO-122"$`, w.GivenUnComandoCreateOrderCommandEnviadoAApiV1OrdersConIdempotencyKe)
-	sc.Step(`^la ruta \x60chi\x60 procesa la petición dentro de un \x60context\.WithTimeout\x60 de 5 segundos$`, w.WhenLaRutaChiProcesaLaPeticionDentroDeUnContextWithTimeoutDe5Segu)
-	sc.Step(`^debe abrir una transacción \x60pgx\.Tx\x60 y registrar el agregado y el registro Outbox$`, w.ThenDebeAbrirUnaTransaccionPgxTxYRegistrarElAgregadoYElRegistroOut)
-	sc.Step(`^debe devolver HTTP 201 Created con el payload JSON ideomático en Go$`, w.ThenDebeDevolverHttp201CreatedConElPayloadJsonIdeomaticoEnGo)
-	sc.Step(`^la suite \x60go test -race \.\/\.\.\.\x60 debe verificar la ausencia de condiciones de carrera \(data races\)$`, w.ThenLaSuiteGoTestRaceDebeVerificarLaAusenciaDeCondicionesDeCarrera)
+	sc.Step(`^el cliente confirma un pedido$`, w.WhenElClienteConfirmaUnPedido)
+	sc.Step(`^el pedido queda registrado$`, w.ThenElPedidoQuedaRegistrado)
+	sc.Step(`^se puede consultar con los datos enviados$`, w.ThenSePuedeConsultarConLosDatosEnviados)
+	sc.Step(`^se publica un evento OrderConfirmed$`, w.ThenSePublicaUnEventoOrderConfirmed)
+	sc.Step(`^un pedido registrado con la clave de idempotencia "IDEM-GO-122"$`, w.GivenUnPedidoRegistradoConLaClaveDeIdempotenciaIdemGo122)
+	sc.Step(`^el cliente envía la misma solicitud dos veces con la misma clave de idempotencia$`, w.WhenElClienteEnviaLaMismaSolicitudDosVecesConLaMismaClaveDeIdempot)
+	sc.Step(`^existe un solo pedido$`, w.ThenExisteUnSoloPedido)
+	sc.Step(`^el cliente repite la solicitud con la misma clave de idempotencia y otros datos$`, w.WhenElClienteRepiteLaSolicitudConLaMismaClaveDeIdempotenciaYOtrosD)
+	sc.Step(`^se rechaza porque la clave de idempotencia ya fue usada$`, w.ThenSeRechazaPorqueLaClaveDeIdempotenciaYaFueUsada)
+	sc.Step(`^el cliente confirma un pedido con estos datos$`, w.WhenElClienteConfirmaUnPedidoConEstosDatos)
+	sc.Step(`^el pedido es rechazado porque el importe es inválido$`, w.ThenElPedidoEsRechazadoPorqueElImporteEsInvalido)
+	sc.Step(`^un pedido registrado sin respuesta del pago$`, w.GivenUnPedidoRegistradoSinRespuestaDelPago)
+	sc.Step(`^el sistema cancela el pedido$`, w.WhenElSistemaCancelaElPedido)
+	sc.Step(`^la cancelación queda registrada$`, w.ThenLaCancelacionQuedaRegistrada)
+	sc.Step(`^se publica un evento OrderCancelled$`, w.ThenSePublicaUnEventoOrderCancelled)
+	sc.Step(`^un pedido registrado por un cliente autenticado$`, w.GivenUnPedidoRegistradoPorUnClienteAutenticado)
+	sc.Step(`^otro cliente consulta el pedido$`, w.WhenOtroClienteConsultaElPedido)
+	sc.Step(`^el pedido no se encuentra$`, w.ThenElPedidoNoSeEncuentra)
 }
 
 func TestFeatures(t *testing.T) {

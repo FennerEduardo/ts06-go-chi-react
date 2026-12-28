@@ -25,8 +25,8 @@ import (
 )
 
 const (
-	command = "process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi"
-	event   = "ProcessOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiCompleted"
+	command = "confirm_order"
+	event   = "OrderConfirmed"
 )
 
 var exporter = tracetest.NewInMemoryExporter()

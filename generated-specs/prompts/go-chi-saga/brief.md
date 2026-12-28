@@ -1,4 +1,8 @@
-# Orquestación de Saga Idempotente con Goroutines en Go 1.22 y chi
+# Pedidos con saga idempotente
+
+> Como cliente de la tienda
+> Quiero confirmar mi pedido una sola vez, aunque repita la solicitud
+> Para no pagar dos veces ni quedarme con un pedido a medias
 
 ## Goal
 
@@ -6,7 +10,12 @@ Make the scenarios of `features/go_chi_saga.feature` pass in this go/chi project
 
 ## Scenarios
 
-1. Ejecución de Saga con Context Timeout y Publicación de Evento Outbox
+1. Confirmar un pedido
+2. Repetir la solicitud con la misma clave de idempotencia
+3. Rechazar la misma clave con otros datos
+4. Rechazar un pedido con un importe negativo
+5. Cancelar el pedido cuando el pago no responde en 5 segundos
+6. Ocultar el pedido a otro cliente
 
 ## Done when
 

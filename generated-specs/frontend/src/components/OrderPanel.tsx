@@ -1,29 +1,29 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { COMMANDS, COMMAND_FIELDS, FIELDS, type CommandName } from '../api/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi-client';
+import { COMMANDS, COMMAND_FIELDS, FIELDS, type CommandName } from '../api/order-client';
 import type { AppDispatch, RootState } from '../store/store';
-import { executeCommand, loadOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiItems } from '../store/orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiSlice';
+import { executeCommand, loadOrderItems } from '../store/orderSlice';
 
 /** The columns of the table: the first fields the commands write. */
 const COLUMNS = FIELDS.slice(0, 6);
 /** Every field a command takes, once: the inputs of the form. */
 const INPUTS = [...new Map(Object.values(COMMAND_FIELDS).flat().map(f => [f.name, f])).values()];
 
-export function OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiPanel() {
+export function OrderPanel() {
   const dispatch = useDispatch<AppDispatch>();
-  const { events, items, status, error } = useSelector((s: RootState) => s.orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi);
+  const { events, items, status, error } = useSelector((s: RootState) => s.order);
   const [aggregateId, setAggregateId] = useState('');
   const [form, setForm] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    void dispatch(loadOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiItems());
+    void dispatch(loadOrderItems());
   }, [dispatch]);
 
   /** The command's own fields that were filled in, as its payload. */
   async function run(command: CommandName) {
     const payload = Object.fromEntries(COMMAND_FIELDS[command].filter(f => form[f.name] !== undefined && form[f.name] !== '').map(f => [f.name, form[f.name]]));
     const result = await dispatch(executeCommand({ id: aggregateId, command, payload }));
-    if (executeCommand.fulfilled.match(result)) void dispatch(loadOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiItems());
+    if (executeCommand.fulfilled.match(result)) void dispatch(loadOrderItems());
   }
 
   function select(id: string) {
@@ -33,8 +33,8 @@ export function OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiPanel() {
   }
 
   return (
-    <section aria-label="Orquestación de Saga Idempotente con Goroutines en Go 1.22 y chi">
-      <h1>Orquestación de Saga Idempotente con Goroutines en Go 1.22 y chi</h1>
+    <section aria-label="Pedidos con saga idempotente">
+      <h1>Pedidos con saga idempotente</h1>
       <label>
         Aggregate id
         <input value={aggregateId} onChange={e => setAggregateId(e.target.value)} />

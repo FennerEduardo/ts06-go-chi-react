@@ -73,7 +73,7 @@ func main() {
 // relayOutbox publishes the outbox every 1000 ms through the configured broker (internal/runtime/broker.go),
 // reconnecting after broker errors.
 func relayOutbox(ctx context.Context, pool *pgxpool.Pool) {
-	workerID := "orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi-" + uuid.NewString()
+	workerID := "order-" + uuid.NewString()
 	for ctx.Err() == nil {
 		if err := relayUntilError(ctx, pool, workerID); err != nil {
 			log.Printf("outbox relay: %v (retrying)", err)

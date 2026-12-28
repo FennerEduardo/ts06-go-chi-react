@@ -20,7 +20,7 @@ import (
 )
 
 // DefaultAggregate is the aggregate type used when a request does not name one.
-const DefaultAggregate = "OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi"
+const DefaultAggregate = "Order"
 
 // applied is an aggregate's new state after a command and the recorded event.
 type applied struct {
@@ -33,21 +33,23 @@ type aggregateFunc func(id string, state *string, version int64, command string,
 
 // aggregates holds every aggregate of the service, by aggregate type.
 var aggregates = map[string]aggregateFunc{
-	"OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi": func(id string, state *string, version int64, command string, cmd domain.Command) (applied, error) {
-		var aggregate *domain.OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiAggregate
+	"Order": func(id string, state *string, version int64, command string, cmd domain.Command) (applied, error) {
+		var aggregate *domain.OrderAggregate
 		var err error
 		if state == nil {
-			aggregate, err = domain.NewOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiAggregate(id)
+			aggregate, err = domain.NewOrderAggregate(id)
 		} else {
-			aggregate, err = domain.RestoreOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiAggregate(id, domain.State(*state), version)
+			aggregate, err = domain.RestoreOrderAggregate(id, domain.State(*state), version)
 		}
 		if err != nil {
 			return applied{}, err
 		}
 		var event domain.DomainEvent
 		switch command {
-		case "process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi":
-			event, err = aggregate.ProcessOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi(cmd)
+		case "confirm_order":
+			event, err = aggregate.ConfirmOrder(cmd)
+		case "cancel_order":
+			event, err = aggregate.CancelOrder(cmd)
 		default:
 			return applied{}, fmt.Errorf("%w: unknown command %s", domain.ErrValidation, command)
 		}
@@ -60,7 +62,7 @@ var aggregates = map[string]aggregateFunc{
 
 type CommandRequest struct {
 	TenantID string
-	// AggregateType is the feature's aggregate (e.g. "OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi"); empty means DefaultAggregate.
+	// AggregateType is the feature's aggregate (e.g. "Order"); empty means DefaultAggregate.
 	AggregateType  string
 	AggregateID    string
 	Command        string

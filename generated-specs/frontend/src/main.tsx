@@ -6,7 +6,7 @@ import { SignInPanel } from './components/SignInPanel';
 import { createAppStore } from './store/store';
 
 const PANELS = {
-  'orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi': { label: "Orquestación de Saga Idempotente con Goroutines en Go 1.22 y chi", Component: lazy(() => import('./components/OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiPanel').then(m => ({ default: m.OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiPanel }))) }
+  'order': { label: "Pedidos con saga idempotente", Component: lazy(() => import('./components/OrderPanel').then(m => ({ default: m.OrderPanel }))) }
 } as const;
 type PanelId = keyof typeof PANELS;
 

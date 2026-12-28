@@ -61,7 +61,7 @@ type ScheduleContract struct {
 // Contracts holds every aggregate type of the service, from its features.
 var Contracts = func() map[string]AggregateContract {
 	out := map[string]AggregateContract{}
-	if err := json.Unmarshal([]byte("{\"OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi\":{\"fields\":[],\"commands\":{\"process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi\":{\"fields\":[],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{},\"owner\":null,\"queries\":{},\"schedules\":[]}}"), &out); err != nil {
+	if err := json.Unmarshal([]byte("{\"Order\":{\"fields\":[\"product_code\",\"quantity\",\"amount\",\"currency\",\"reason\"],\"commands\":{\"confirm_order\":{\"fields\":[{\"name\":\"product_code\",\"rules\":[\"required\"]},{\"name\":\"quantity\",\"rules\":[\"required\",\"integer\",\"min 1\"]},{\"name\":\"amount\",\"rules\":[\"required\",\"money\",\"unsigned\"]},{\"name\":\"currency\",\"rules\":[\"required\",\"currency\"]}],\"roles\":[],\"permissions\":[],\"deletes\":false},\"cancel_order\":{\"fields\":[{\"name\":\"reason\",\"rules\":[\"required\"]}],\"roles\":[],\"permissions\":[],\"deletes\":false}},\"list\":{\"roles\":[],\"permissions\":[],\"public\":false},\"get\":{\"roles\":[],\"permissions\":[],\"public\":false},\"grants\":{},\"owner\":\"customer_id\",\"queries\":{},\"schedules\":[]}}"), &out); err != nil {
 		panic(err)
 	}
 	return out

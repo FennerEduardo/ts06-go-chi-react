@@ -1,20 +1,20 @@
 import { configureStore } from '@reduxjs/toolkit';
-import type { OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiClient } from '../api/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi-client';
-import { defaultClient as defaultOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiClient, orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiReducer } from './orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiSlice';
+import type { OrderClient } from '../api/order-client';
+import { defaultClient as defaultOrderClient, orderReducer } from './orderSlice';
 
 /** One API client per feature of the service (each slice uses its own). */
 export interface AppClients {
-  orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi: OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiClient;
+  order: OrderClient;
 }
 
 export function createAppStore(clients: Partial<AppClients> = {}) {
   const extraArgument: { clients: AppClients } = {
     clients: {
-      orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi: clients.orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi ?? defaultOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiClient(),
+      order: clients.order ?? defaultOrderClient(),
     }
   };
   return configureStore({
-    reducer: { orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi: orquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiReducer },
+    reducer: { order: orderReducer },
     middleware: getDefault => getDefault({ thunk: { extraArgument } })
   });
 }

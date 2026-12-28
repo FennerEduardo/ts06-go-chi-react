@@ -42,11 +42,11 @@ type AuthPort interface {
 var statusCodes = map[string]int{"created": http.StatusAccepted, "replayed": http.StatusOK, "in-progress": http.StatusConflict, "key-reused": http.StatusUnprocessableEntity}
 
 // routes of every aggregate of the service: the command route and its aggregate type.
-var routes = map[string]string{"/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi": "OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi"}
+var routes = map[string]string{"/api/v1/order": "Order"}
 
 // NewRouter wires the command route of every aggregate, the reads GET <route> and GET <route>/{id} when the
 // kernel has them, and POST /api/v1/auth/login|register when the service hosts the Login feature:
-// POST /api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/{id}/{command} (process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi) ghk:implements OrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChi
+// POST /api/v1/order/{id}/{command} (confirm_order, cancel_order) ghk:implements Order
 func NewRouter(commands CommandPort, jwtSecret string) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)

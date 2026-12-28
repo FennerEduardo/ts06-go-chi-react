@@ -20,11 +20,11 @@ func (f *fakeCommands) Handle(_ context.Context, req runtime.CommandRequest) (ru
 	if req.IdempotencyKey == "seen" {
 		status = "replayed"
 	}
-	return runtime.CommandResult{Status: status, AggregateID: req.AggregateID, EventType: "ProcessOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiCompleted", Version: 1}, nil
+	return runtime.CommandResult{Status: status, AggregateID: req.AggregateID, EventType: "OrderConfirmed", Version: 1}, nil
 }
 
-// sample meets the rules of process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi; the token of signedIn carries every role and permission of the service.
-const sample = "{\"source\":\"api-test\"}"
+// sample meets the rules of confirm_order; the token of signedIn carries every role and permission of the service.
+const sample = "{\"source\":\"api-test\",\"product_code\":\"sample text value\",\"quantity\":1,\"amount\":\"1250.00\",\"currency\":\"USD\"}"
 
 func signedIn() string {
 	return bearer(map[string]any{TenantClaim: "acme", "sub": "u1", "roles": []any{}, "permissions": []any{}}, secret)
@@ -52,14 +52,14 @@ func TestHealth(t *testing.T) {
 
 func TestRunsACommandForTheTokenTenant(t *testing.T) {
 	fake := &fakeCommands{}
-	rec := post(NewRouter(fake, secret), "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/agg-api/process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi", sample, map[string]string{"Authorization": signedIn(), "X-Tenant-Id": "someone-else"})
+	rec := post(NewRouter(fake, secret), "/api/v1/order/agg-api/confirm_order", sample, map[string]string{"Authorization": signedIn(), "X-Tenant-Id": "someone-else"})
 	if rec.Code != http.StatusAccepted || fake.last.TenantID != "acme" || fake.last.Payload["source"] != "api-test" {
 		t.Fatalf("status %d, request %+v, body %s", rec.Code, fake.last, rec.Body.String())
 	}
 }
 
 func TestIdempotentReplayReturns200(t *testing.T) {
-	rec := post(NewRouter(&fakeCommands{}, secret), "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/agg-api/process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi", sample, map[string]string{"Authorization": signedIn(), "Idempotency-Key": "seen"})
+	rec := post(NewRouter(&fakeCommands{}, secret), "/api/v1/order/agg-api/confirm_order", sample, map[string]string{"Authorization": signedIn(), "Idempotency-Key": "seen"})
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d", rec.Code)
 	}
@@ -67,7 +67,7 @@ func TestIdempotentReplayReturns200(t *testing.T) {
 
 func TestRejectsMissingOrInvalidTokensAndXTenantID(t *testing.T) {
 	h := NewRouter(&fakeCommands{}, secret)
-	path := "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/agg-api/process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi"
+	path := "/api/v1/order/agg-api/confirm_order"
 	for _, headers := range []map[string]string{
 		{},
 		{"X-Tenant-Id": "acme"},
@@ -82,8 +82,16 @@ func TestRejectsMissingOrInvalidTokensAndXTenantID(t *testing.T) {
 
 func TestUnknownCommandIs404(t *testing.T) {
 	fake := &fakeCommands{}
-	rec := post(NewRouter(fake, secret), "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/agg-api/does_not_exist", "{}", map[string]string{"Authorization": signedIn()})
+	rec := post(NewRouter(fake, secret), "/api/v1/order/agg-api/does_not_exist", "{}", map[string]string{"Authorization": signedIn()})
 	if rec.Code != http.StatusNotFound || fake.last.Command != "" {
 		t.Fatalf("status %d, request %+v", rec.Code, fake.last)
+	}
+}
+
+func TestPayloadThatBreaksTheRulesIs422(t *testing.T) {
+	fake := &fakeCommands{}
+	rec := post(NewRouter(fake, secret), "/api/v1/order/agg-api/confirm_order", "{}", map[string]string{"Authorization": signedIn()})
+	if rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "product_code is required") || fake.last.Command != "" {
+		t.Fatalf("status %d, body %s", rec.Code, rec.Body.String())
 	}
 }

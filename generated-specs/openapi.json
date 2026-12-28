@@ -6,11 +6,11 @@
     "description": "Service API of transactional-system-go-chi, merged from 1 feature contract(s) in contracts/."
   },
   "paths": {
-    "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/{id}/{command}": {
+    "/api/v1/order/{id}/{command}": {
       "post": {
         "summary": "Run a domain command on an aggregate",
         "description": "Runs the command through the runtime command service: the aggregate, its event and the outbox row are written in one transaction, and the outbox relay publishes the event.",
-        "operationId": "executeOrquestacionDeSagaIdempotenteConGoroutinesEnGo122YChiCommand",
+        "operationId": "executeOrderCommand",
         "security": [
           {
             "bearerAuth": []
@@ -34,7 +34,8 @@
             "schema": {
               "type": "string",
               "enum": [
-                "process_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi"
+                "confirm_order",
+                "cancel_order"
               ]
             }
           },
@@ -65,7 +66,33 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": true,
-                "properties": {}
+                "properties": {
+                  "product_code": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^\\d{1,18}(\\.\\d{1,4})?$",
+                    "description": "Decimal amount as text, with at most the decimals of its currency (ISO 4217). Not negative (scenario \"Rechazar un pedido con un importe negativo\")",
+                    "example": "1250.00"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$",
+                    "description": "ISO 4217 currency code",
+                    "example": "COP"
+                  },
+                  "idempotencia": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -144,10 +171,10 @@
         }
       }
     },
-    "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi": {
+    "/api/v1/order": {
       "get": {
-        "summary": "List Orquestación de Saga Idempotente con Goroutines en Go 1.22 y chi items",
-        "operationId": "list_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi",
+        "summary": "List Pedidos con saga idempotente items",
+        "operationId": "list_order",
         "security": [
           {
             "bearerAuth": []
@@ -207,10 +234,10 @@
         }
       }
     },
-    "/api/v1/orquestacion-de-saga-idempotente-con-goroutines-en-go122-y-chi/{id}": {
+    "/api/v1/order/{id}": {
       "get": {
-        "summary": "Get Orquestación de Saga Idempotente con Goroutines en Go 1.22 y chi by ID",
-        "operationId": "get_orquestacion_de_saga_idempotente_con_goroutines_en_go122_y_chi",
+        "summary": "Get Pedidos con saga idempotente by ID",
+        "operationId": "get_order",
         "security": [
           {
             "bearerAuth": []
